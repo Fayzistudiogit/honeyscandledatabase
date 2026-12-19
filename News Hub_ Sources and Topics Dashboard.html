@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News Hub: Sources and Topics Dashboard</title>
+<meta name="claude:search" content="A two-tab launcher dashboard of clickable cards for news research. One tab lists about 90 news sites (wire services, broadcasters, newspapers, official sources, fact-checkers, tools), the other lists 25 news topics such as AI, finance, politics, wars and emergencies. Each card opens in a new tab; includes search and category filters. Similar to a bookmark start page or news research homepage.">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#14171c;--mute:#5d6572;--line:#e1e4ea;--acc:#d62828;--shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--ink:#eef0f4;--mute:#9aa3b2;--line:#2a2f38;--acc:#ff5a5a;--shadow:0 1px 2px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 20px 10px}
+.top{max-width:1300px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
+h1 b{color:var(--acc)}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tab{border:0;background:transparent;color:var(--mute);font:600 14px inherit;font-family:inherit;padding:8px 16px;border-radius:9px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--acc);color:#fff}
+.tools{max-width:1300px;margin:10px auto 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#q{flex:1 1 260px;min-width:0;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+#q:focus{outline:2px solid var(--acc);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:5px 12px;font:500 13px inherit;font-family:inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header>
+  <div class="top">
+    <h1><b>News</b> Hub</h1>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="t-sites" aria-selected="true">News Sites</button>
+      <button class="tab" role="tab" id="t-topics" aria-selected="false">News Topics</button>
+    </div>
+  </div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search sites or topics..." aria-label="Search">
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<style>
+main{max-width:1300px;margin:0 auto;padding:20px}
+.meta{color:var(--mute);font-size:13px;margin:0 0 14px}
+.group{margin:0 0 26px}
+.group h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 10px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.card{position:relative;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--acc)}
+.card a.main{color:inherit;text-decoration:none;display:flex;gap:12px;align-items:center;min-width:0;flex:1}
+.card a.main::after{content:"";position:absolute;inset:0;border-radius:14px}
+.ico{flex:none;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.txt{min-width:0}
+.name{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card:focus-within{outline:2px solid var(--acc)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tcard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;transition:transform .15s,border-color .15s}
+.tcard:hover{transform:translateY(-2px);border-color:var(--acc)}
+.tcard .head{display:flex;gap:12px;align-items:center}
+.tcard .em{font-size:28px;width:48px;height:48px;border-radius:13px;display:grid;place-items:center;flex:none}
+.tcard a.main{color:inherit;text-decoration:none}
+.tcard a.main::after{content:"";position:absolute;inset:0;border-radius:16px}
+.tcard .name{font-size:17px}
+.tcard .desc{color:var(--mute);font-size:13px;margin:0}
+.links{display:flex;flex-wrap:wrap;gap:6px;position:relative;z-index:2;margin-top:auto}
+.links a{font-size:12px;font-weight:600;color:var(--ink);text-decoration:none;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.links a:hover{border-color:var(--acc);color:var(--acc)}
+.empty{text-align:center;color:var(--mute);padding:60px 0}
+footer{max-width:1300px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:12px}
+</style>
+<main id="app"></main>
+<footer>Cards open in a new tab. Topic cards open a Google News search for the last 24 hours. Always verify a story with at least two reliable sources before publishing.</footer>
+
+<script>
+(function(){
+var SITES=[
+["Wire Services",[
+["Reuters","reuters.com","https://www.reuters.com"],["Associated Press","apnews.com","https://apnews.com"],["AFP","afp.com","https://www.afp.com/en"],["Bloomberg","bloomberg.com","https://www.bloomberg.com"]]],
+["Broadcasters",[
+["BBC News","bbc.com/news","https://www.bbc.com/news"],["Al Jazeera","aljazeera.com","https://www.aljazeera.com"],["CNN","cnn.com","https://www.cnn.com"],["DW News","dw.com","https://www.dw.com/en"],["France 24","france24.com","https://www.france24.com/en"],["NHK World","nhk.or.jp/nhkworld","https://www3.nhk.or.jp/nhkworld"],["Sky News","news.sky.com","https://news.sky.com"],["ABC News (US)","abcnews.go.com","https://abcnews.go.com"],["CBS News","cbsnews.com","https://www.cbsnews.com"],["NBC News","nbcnews.com","https://www.nbcnews.com"],["Fox News","foxnews.com","https://www.foxnews.com"],["NPR","npr.org","https://www.npr.org"],["PBS NewsHour","pbs.org/newshour","https://www.pbs.org/newshour"],["CBC News","cbc.ca/news","https://www.cbc.ca/news"],["ABC Australia","abc.net.au/news","https://www.abc.net.au/news"],["Euronews","euronews.com","https://www.euronews.com"],["TRT World","trtworld.com","https://www.trtworld.com"],["WION","wionews.com","https://www.wionews.com"]]],
+["Newspapers",[
+["New York Times","nytimes.com","https://www.nytimes.com"],["Washington Post","washingtonpost.com","https://www.washingtonpost.com"],["The Guardian","theguardian.com","https://www.theguardian.com"],["Financial Times","ft.com","https://www.ft.com"],["Wall Street Journal","wsj.com","https://www.wsj.com"],["The Economist","economist.com","https://www.economist.com"],["Politico","politico.com","https://www.politico.com"],["Axios","axios.com","https://www.axios.com"],["Times of India","timesofindia.com","https://timesofindia.indiatimes.com"],["The Hindu","thehindu.com","https://www.thehindu.com"],["Dawn (Pakistan)","dawn.com","https://www.dawn.com"],["South China Morning Post","scmp.com","https://www.scmp.com"],["Japan Times","japantimes.co.jp","https://www.japantimes.co.jp"]]],
+["Business & Markets",[
+["CNBC","cnbc.com","https://www.cnbc.com"],["Forbes","forbes.com","https://www.forbes.com"],["MarketWatch","marketwatch.com","https://www.marketwatch.com"],["Yahoo Finance","finance.yahoo.com","https://finance.yahoo.com"],["Economic Times","economictimes.com","https://economictimes.indiatimes.com"],["TradingView","tradingview.com/news","https://www.tradingview.com/news"]]],
+["Tech & Science",[
+["TechCrunch","techcrunch.com","https://techcrunch.com"],["The Verge","theverge.com","https://www.theverge.com"],["Ars Technica","arstechnica.com","https://arstechnica.com"],["Wired","wired.com","https://www.wired.com"],["Hacker News","news.ycombinator.com","https://news.ycombinator.com"],["Nature","nature.com","https://www.nature.com"],["Science Daily","sciencedaily.com","https://www.sciencedaily.com"]]],
+["Sports",[
+["ESPN","espn.com","https://www.espn.com"],["BBC Sport","bbc.com/sport","https://www.bbc.com/sport"],["Sky Sports","skysports.com","https://www.skysports.com"]]],
+["Official & Primary",[
+["United Nations News","news.un.org","https://news.un.org"],["WHO News","who.int/news","https://www.who.int/news"],["World Bank","worldbank.org","https://www.worldbank.org/en/news"],["IMF","imf.org","https://www.imf.org/en/News"],["White House","whitehouse.gov","https://www.whitehouse.gov/briefing-room/"],["US Federal Reserve","federalreserve.gov","https://www.federalreserve.gov/newsevents.htm"],["SEC Press","sec.gov","https://www.sec.gov/newsroom"],["European Commission","ec.europa.eu","https://ec.europa.eu/commission/presscorner/home/en"],["Congress.gov","congress.gov","https://www.congress.gov"]]],
+["Fact-Checkers",[
+["Snopes","snopes.com","https://www.snopes.com"],["Reuters Fact Check","reuters.com/fact-check","https://www.reuters.com/fact-check/"],["AFP Fact Check","factcheck.afp.com","https://factcheck.afp.com"],["Alt News","altnews.in","https://www.altnews.in"],["PolitiFact","politifact.com","https://www.politifact.com"],["FactCheck.org","factcheck.org","https://www.factcheck.org"]]],
+["Discovery & Tools",[
+["Google News","news.google.com","https://news.google.com"],["Google Trends","trends.google.com","https://trends.google.com/trending"],["Google Alerts","google.com/alerts","https://www.google.com/alerts"],["Ground News","ground.news","https://ground.news"],["Feedly","feedly.com","https://feedly.com"],["Inoreader","inoreader.com","https://www.inoreader.com"],["Flipboard","flipboard.com","https://flipboard.com"],["Reddit r/worldnews","reddit.com/r/worldnews","https://www.reddit.com/r/worldnews/"],["X (Twitter)","x.com","https://x.com"],["GDELT Project","gdeltproject.org","https://www.gdeltproject.org"],["NewsAPI","newsapi.org","https://newsapi.org"],["GNews API","gnews.io","https://gnews.io"]]]
+];
+var COLORS=["#d62828","#1d6fdc","#0f9d6b","#7b3fe4","#e07a00","#0a8ea0","#c2185b","#455a64"];
+function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return COLORS[h%COLORS.length]}
+function mono(n){var w=n.replace(/[^A-Za-z0-9 ]/g,"").split(" ").filter(Boolean);return (w.length>1?w[0][0]+w[1][0]:n.slice(0,2)).toUpperCase()}
+
+// topic: name, emoji, tint, description, google query, extra [label,url]
+var TOPICS=[
+["Breaking News","🚨","#fde8e8","Top stories happening right now","breaking news",[["Reuters","https://www.reuters.com/world/"],["AP","https://apnews.com/hub/apf-topnews"],["BBC","https://www.bbc.com/news"]]],
+["Artificial Intelligence","🤖","#e6edff","Models, labs, regulation, tools","artificial intelligence OR AI",[["The Verge AI","https://www.theverge.com/ai-artificial-intelligence"],["Hugging Face","https://huggingface.co/papers"],["arXiv cs.AI","https://arxiv.org/list/cs.AI/recent"]]],
+["Finance & Markets","📈","#e3f7ee","Stocks, rates, currencies, economy","stock market OR economy OR interest rates",[["Bloomberg","https://www.bloomberg.com/markets"],["Yahoo Finance","https://finance.yahoo.com"],["TradingView","https://www.tradingview.com/markets/"]]],
+["Crypto","₿","#fff1d6","Bitcoin, Ethereum, regulation, exchanges","cryptocurrency OR bitcoin",[["CoinDesk","https://www.coindesk.com"],["CoinMarketCap","https://coinmarketcap.com"],["Cointelegraph","https://cointelegraph.com"]]],
+["Politics","🏛️","#ece6ff","Government, parties, policy, leaders","politics",[["Politico","https://www.politico.com"],["Axios","https://www.axios.com/politics-policy"],["Congress.gov","https://www.congress.gov"]]],
+["Elections","🗳️","#e6edff","Campaigns, polls, results","election",[["Ballotpedia","https://ballotpedia.org"],["AP Politics","https://apnews.com/politics"],["270toWin","https://www.270towin.com"]]],
+["Wars & Conflict","⚔️","#fde8e8","Frontlines, ceasefires, defense","war OR conflict OR ceasefire",[["ISW","https://understandingwar.org"],["ACLED","https://acleddata.com"],["Liveuamap","https://liveuamap.com"]]],
+["Emergency & Disasters","🆘","#fff1d6","Earthquakes, floods, fires, alerts","earthquake OR flood OR wildfire OR disaster",[["USGS Quakes","https://earthquake.usgs.gov/earthquakes/map/"],["GDACS","https://www.gdacs.org"],["ReliefWeb","https://reliefweb.int"]]],
+["Weather & Storms","⛈️","#e0f4fa","Forecasts, hurricanes, extreme weather","extreme weather OR hurricane OR storm",[["NWS","https://www.weather.gov"],["NHC","https://www.nhc.noaa.gov"],["Windy","https://www.windy.com"]]],
+["World News","🌍","#e3f7ee","International affairs and diplomacy","world news",[["Al Jazeera","https://www.aljazeera.com"],["DW","https://www.dw.com/en"],["UN News","https://news.un.org"]]],
+["Technology","💻","#e6edff","Gadgets, software, big tech","technology",[["TechCrunch","https://techcrunch.com"],["The Verge","https://www.theverge.com"],["Ars Technica","https://arstechnica.com"]]],
+["Cybersecurity","🔐","#ece6ff","Hacks, breaches, vulnerabilities","cybersecurity OR data breach",[["BleepingComputer","https://www.bleepingcomputer.com"],["Krebs","https://krebsonsecurity.com"],["The Hacker News","https://thehackernews.com"]]],
+["Science","🔬","#e3f7ee","Discoveries and research","science discovery",[["Nature","https://www.nature.com"],["Science News","https://www.sciencenews.org"],["Phys.org","https://phys.org"]]],
+["Space","🚀","#ece6ff","NASA, SpaceX, missions, astronomy","space OR NASA OR SpaceX",[["NASA","https://www.nasa.gov"],["Space.com","https://www.space.com"],["SpaceNews","https://spacenews.com"]]],
+["Health","🩺","#fde8e8","Public health, disease, medicine","health OR outbreak OR WHO",[["WHO","https://www.who.int/news"],["CDC","https://www.cdc.gov"],["STAT","https://www.statnews.com"]]],
+["Climate & Environment","🌱","#e3f7ee","Climate policy, emissions, nature","climate change",[["Carbon Brief","https://www.carbonbrief.org"],["NASA Climate","https://climate.nasa.gov"],["Guardian Env","https://www.theguardian.com/environment"]]],
+["Energy & Oil","🛢️","#fff1d6","Oil, gas, power, renewables","oil prices OR energy",[["OilPrice","https://oilprice.com"],["IEA","https://www.iea.org"],["Electrek","https://electrek.co"]]],
+["Business","🏢","#e6edff","Companies, mergers, earnings","business OR earnings OR merger",[["CNBC","https://www.cnbc.com"],["Forbes","https://www.forbes.com"],["FT","https://www.ft.com"]]],
+["Startups & Funding","💡","#fff1d6","Funding rounds and new companies","startup funding",[["TechCrunch","https://techcrunch.com/category/startups/"],["Crunchbase","https://news.crunchbase.com"],["Y Combinator","https://news.ycombinator.com"]]],
+["Sports","🏆","#e3f7ee","Scores, transfers, tournaments","sports",[["ESPN","https://www.espn.com"],["BBC Sport","https://www.bbc.com/sport"],["Sky Sports","https://www.skysports.com"]]],
+["Entertainment","🎬","#fde8e8","Film, TV, music, celebrities","entertainment OR movies OR music",[["Variety","https://variety.com"],["Hollywood Reporter","https://www.hollywoodreporter.com"],["Deadline","https://deadline.com"]]],
+["Autos & EVs","🚗","#e0f4fa","Cars, EVs, self-driving","electric vehicles OR automotive",[["Electrek","https://electrek.co"],["Car and Driver","https://www.caranddriver.com"],["InsideEVs","https://insideevs.com"]]],
+["Education","🎓","#ece6ff","Schools, universities, policy","education",[["Inside Higher Ed","https://www.insidehighered.com"],["EdWeek","https://www.edweek.org"],["Times Higher Ed","https://www.timeshighereducation.com"]]],
+["Trending Now","🔥","#fde8e8","What people are searching for","trending",[["Google Trends","https://trends.google.com/trending"],["Reddit Popular","https://www.reddit.com/r/popular/"],["Hacker News","https://news.ycombinator.com"]]],
+["Fact-Check & Misinfo","✅","#e3f7ee","Debunked claims and viral rumors","fact check",[["Snopes","https://www.snopes.com"],["AFP Fact Check","https://factcheck.afp.com"],["PolitiFact","https://www.politifact.com"]]]
+];
+function gnews(q){return "https://news.google.com/search?q="+encodeURIComponent("("+q+") when:1d")+"&hl=en"}
+
+var tab="sites",cat="All",app=document.getElementById("app"),qi=document.getElementById("q"),chips=document.getElementById("chips");
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function renderChips(){
+  var names=tab==="sites"?["All"].concat(SITES.map(function(g){return g[0]})):[];
+  chips.innerHTML=names.map(function(n){return '<button class="chip" aria-pressed="'+(n===cat)+'" data-c="'+esc(n)+'">'+esc(n)+'</button>'}).join("");
+}
+function render(){
+  var q=qi.value.trim().toLowerCase(),out="",count=0;
+  if(tab==="sites"){
+    SITES.forEach(function(g){
+      if(cat!=="All"&&g[0]!==cat)return;
+      var items=g[1].filter(function(s){return !q||(s[0]+" "+s[1]+" "+g[0]).toLowerCase().indexOf(q)>-1});
+      if(!items.length)return;count+=items.length;
+      out+='<section class="group"><h2>'+esc(g[0])+' ('+items.length+')</h2><div class="grid">'+items.map(function(s){
+        return '<div class="card"><a class="main" href="'+esc(s[2])+'" target="_blank" rel="noopener noreferrer"><span class="ico" style="background:'+hue(s[0])+'">'+esc(mono(s[0]))+'</span><span class="txt"><div class="name">'+esc(s[0])+'</div><div class="sub">'+esc(s[1])+'</div></span></a></div>';
+      }).join("")+'</div></section>';
+    });
+    app.innerHTML='<p class="meta">'+count+' news sites. Click any card to open it in a new tab.</p>'+(out||'<div class="empty">No sites match your search.</div>');
+  }else{
+    var items=TOPICS.filter(function(t){return !q||(t[0]+" "+t[3]+" "+t[4]).toLowerCase().indexOf(q)>-1});
+    out='<div class="tgrid">'+items.map(function(t){
+      return '<div class="tcard"><div class="head"><span class="em" style="background:'+t[2]+'">'+t[1]+'</span><div><a class="main" href="'+esc(gnews(t[4]))+'" target="_blank" rel="noopener noreferrer"><div class="name">'+esc(t[0])+'</div></a></div></div><p class="desc">'+esc(t[3])+'</p><div class="links">'+t[5].map(function(l){return '<a href="'+esc(l[1])+'" target="_blank" rel="noopener noreferrer">'+esc(l[0])+'</a>'}).join("")+'</div></div>';
+    }).join("")+'</div>';
+    app.innerHTML='<p class="meta">'+items.length+' topics. Click a card for the last 24 hours of headlines on Google News, or a small link for a specialist source.</p>'+(items.length?out:'<div class="empty">No topics match your search.</div>');
+  }
+}
+function setTab(t){
+  tab=t;cat="All";
+  document.getElementById("t-sites").setAttribute("aria-selected",t==="sites");
+  document.getElementById("t-topics").setAttribute("aria-selected",t==="topics");
+  qi.placeholder=t==="sites"?"Search news sites...":"Search topics...";
+  qi.value="";renderChips();render();
+  try{history.replaceState(null,"","#"+t)}catch(e){}
+}
+document.getElementById("t-sites").onclick=function(){setTab("sites")};
+document.getElementById("t-topics").onclick=function(){setTab("topics")};
+qi.oninput=render;
+chips.onclick=function(e){var b=e.target.closest(".chip");if(!b)return;cat=b.getAttribute("data-c");renderChips();render()};
+window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if((h==="sites"||h==="topics")&&h!==tab)setTab(h)});
+var h=location.hash.slice(1);setTab(h==="topics"?"topics":"sites");
+})();
+</script>
+</body>
+</html>
